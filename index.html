@@ -2,327 +2,384 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>WA2027 點名系統</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WA2027 Attendance — Winter Academy 2027</title>
   <style>
-    :root { --bg:#f4f7f8; --card:#fff; --ink:#0f172a; --muted:#64748b; --brand:#0f766e; --line:#e2e8f0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
-    header { background:var(--brand); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:10; }
-    header h1 { margin:0; font-size:16px; }
-    header small { opacity:.9; }
-    .wrap { max-width:980px; margin:0 auto; padding:14px; }
-    .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-    .tab { border:1px solid var(--line); background:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
-    .tab.active { background:var(--brand); color:#fff; border-color:var(--brand); }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
-    label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
-    input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:14px; background:#fff; }
-    .row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-    .btn { background:var(--brand); color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
-    .btn.sec { background:#e2e8f0; color:var(--ink); }
-    .pill { font-size:11px; padding:2px 8px; border-radius:999px; background:#e6fffa; color:#0f766e; font-weight:600; }
-    .status-group { display:flex; gap:4px; }
-    .status-btn { border:1px solid var(--line); background:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:12px; }
-    .status-btn.active.Present { background:#dcfce7; border-color:#16a34a; color:#166534; font-weight:700; }
-    .status-btn.active.Late { background:#fef9c3; border-color:#ca8a04; color:#854d0e; font-weight:700; }
-    .status-btn.active.Excused { background:#e0f2fe; border-color:#0284c7; color:#075985; font-weight:700; }
-    .status-btn.active.Absent { background:#fee2e2; border-color:#dc2626; color:#991b1b; font-weight:700; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
-    .hidden { display:none; }
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #14532d;
+      --primary-2: #166534;
+      --accent: #dcfce7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    header p { margin: 4px 0 0; font-size: .82rem; opacity: .9; }
+    .container { max-width: 960px; margin: 16px auto; padding: 0 14px 40px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: .92rem;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary { background: #f1f5f9; color: var(--text); font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
+    th { background: #f8fafc; position: sticky; top: 72px; }
+    .status-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: .78rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .pill.active-P { background: #dcfce7; border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .pill.active-L { background: #fef3c7; border-color: var(--warn); color: var(--warn); font-weight: 700; }
+    .pill.active-A { background: #fee2e2; border-color: var(--bad); color: var(--bad); font-weight: 700; }
+    .notice { margin-top: 10px; font-size: .86rem; color: var(--primary); font-weight: 600; }
+    .hidden { display: none; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .toolbar > * { width: auto; }
   </style>
 </head>
 <body>
-<header>
-  <h1>Joint Humanitarian Entrepreneurship Winter Academy Program 2027 (Philippines)</h1>
-  <small>多人協作點名系統（Google Sheet 後端）</small>
-</header>
+  <header>
+    <h1>Joint Humanitarian Entrepreneurship Winter Academy Program 2027 (Philippines)</h1>
+    <p>WA2027 Attendance System · 25 Students (12 LU, 13 BSU) · 3 PICs</p>
+  </header>
 
-<div class="wrap">
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('take')">點名紀錄</button>
-    <button class="tab" onclick="switchTab('history')">即時總覽與追蹤</button>
-    <button class="tab" onclick="switchTab('config')">後端設定 / 匯出 CSV</button>
-  </div>
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab active" data-tab="roll">點名紀錄</button>
+      <button class="tab" data-tab="overview">即時總覽與追蹤</button>
+      <button class="tab" data-tab="settings">後端設定 / 匯出 CSV</button>
+    </nav>
 
-  <!-- TAB 1: TAKE ATTENDANCE -->
-  <section id="tab-take" class="card">
-    <div class="grid">
-      <div>
-        <label>點名負責人 (LU PIC)</label>
-        <select id="leader">
-          <option value="Hillam WU">Hillam WU (Team Leader - Nasugbu)</option>
-          <option value="Nicole LEE">Nicole LEE (Team Leader - Tingloy)</option>
-          <option value="GUO Yumeng">GUO Yumeng (Student Helper - Tingloy)</option>
-        </select>
-      </div>
-      <div>
-        <label>日期 (自動配對活動)</label>
-        <input type="date" id="date" value="2027-01-05" onchange="syncActivity()" />
-      </div>
-      <div>
-        <label>時間</label>
-        <input type="time" id="time" value="09:00" />
-      </div>
-      <div>
-        <label>分組篩選</label>
-        <select id="teamFilter" onchange="renderStudents()">
-          <option value="ALL">全部組別 (25人)</option>
-          <option value="Project ANGAT-MARKET">Project ANGAT-MARKET</option>
-          <option value="Project ANGAT-TILAPIA">Project ANGAT-TILAPIA</option>
-          <option value="Project TRI-GEN">Project TRI-GEN</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="grid" style="margin-top:10px;">
-      <div>
-        <label>自動配對活動</label>
-        <input type="text" id="activity" readonly />
-      </div>
-      <div>
-        <label>地點（可手動輸入或選常用點）</label>
-        <input type="text" id="location" list="locPresets" placeholder="例如：Nasugbu / Tingloy / Masasa Beach" />
-        <datalist id="locPresets">
-          <option value="Nasugbu">
-          <option value="Tingloy">
-          <option value="Masasa Beach">
-          <option value="BSU Campus">
-        </datalist>
-      </div>
-      <div style="display:flex;align-items:flex-end;gap:6px;">
-        <button class="btn sec" type="button" onclick="getGPS()">獲取 GPS</button>
-        <a id="mapLink" target="_blank" style="font-size:12px;line-height:36px;display:none;">開啟 Map</a>
-      </div>
-    </div>
-
-    <div style="margin-top:10px;">
-      <label>整場備註</label>
-      <input type="text" id="sessionRemark" placeholder="突發狀況、天氣或交通備註" />
-    </div>
-
-    <div class="row" style="margin-top:12px;">
-      <div>
-        <button class="btn sec" type="button" onclick="markAll('Present')">一鍵全選出席</button>
-      </div>
-      <button class="btn" type="button" onclick="submitAttendance()">提交點名到 Google Sheet</button>
-    </div>
-
-    <div id="studentList"></div>
-  </section>
-
-  <!-- TAB 2: HISTORY -->
-  <section id="tab-history" class="card hidden">
-    <div class="row">
-      <strong>已同步紀錄（來自 Google Sheet）</strong>
-      <button class="btn sec" onclick="loadHistory()">重新整理</button>
-    </div>
-    <div style="overflow:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>日期</th><th>時間</th><th>活動</th><th>負責人</th><th>地點</th><th>組別</th><th>學生</th><th>狀態</th><th>備註</th>
-          </tr>
-        </thead>
-        <tbody id="historyBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 3: CONFIG & EXPORT -->
-  <section id="tab-config" class="card hidden">
-    <label>Google Apps Script Web App URL</label>
-    <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn" onclick="saveApiUrl()">儲存網址</button>
-      <button class="btn sec" onclick="exportCSV()">匯出 CSV（可用 Excel 開啟）</button>
-    </div>
-    <p id="statusMsg" style="color:var(--brand);font-size:13px;margin-top:10px;"></p>
-  </section>
-</div>
-
-<script>
-const SCHEDULE = [
-  { date:'2027-01-02', activity:'Day 1 - Arrival Date' },
-  { date:'2027-01-03', activity:'Day 2 - Solidarity Day' },
-  { date:'2027-01-04', activity:'Day 3 - Opening + Field Work (AM Opening / PM Field Work)' },
-  { date:'2027-01-05', activity:'Day 4 - Field Work (TRI-GEN: Tingloy; ANGAT: Nasugbu)' },
-  { date:'2027-01-06', activity:'Day 5 - Field Work' },
-  { date:'2027-01-07', activity:'Day 6 - Field Work + Project development' },
-  { date:'2027-01-08', activity:'Day 7 - Project Development' },
-  { date:'2027-01-09', activity:'Day 8 - Idea Pitching + Closing' },
-  { date:'2027-01-10', activity:'Day 9 - Departure Date' }
-];
-
-const STUDENTS = [
-  {id:'LU-4786626',uni:'LU',team:'Project ANGAT-MARKET',name:'Chen Jingxuan',preferred:'Clover',studentId:'4786626'},
-  {id:'LU-4285024',uni:'LU',team:'Project ANGAT-MARKET',name:'Hu Xinyue',preferred:'Kelsey',studentId:'4285024'},
-  {id:'LU-4869296',uni:'LU',team:'Project ANGAT-MARKET',name:'Lu Jiaqi*',preferred:'Louis',studentId:'4869296'},
-  {id:'LU-4807212',uni:'LU',team:'Project ANGAT-MARKET',name:'Zeng Ka Pui',preferred:'Alice',studentId:'4807212'},
-  {id:'BSU-11',uni:'BSU',team:'Project ANGAT-MARKET',name:'Krissha Sales',preferred:'',studentId:'-'},
-  {id:'BSU-12',uni:'BSU',team:'Project ANGAT-MARKET',name:'Andrei Lelis',preferred:'',studentId:'-'},
-  {id:'BSU-13',uni:'BSU',team:'Project ANGAT-MARKET',name:'Charisse U. Wonchai',preferred:'',studentId:'-'},
-  {id:'BSU-14',uni:'BSU',team:'Project ANGAT-MARKET',name:'Jane Andres',preferred:'',studentId:'-'},
-
-  {id:'LU-4654885',uni:'LU',team:'Project ANGAT-TILAPIA',name:'Aisha Toyekina*',preferred:'Aisha',studentId:'4654885'},
-  {id:'LU-4286030',uni:'LU',team:'Project ANGAT-TILAPIA',name:'Edouard Jean-Pierre Cooper Barnes',preferred:'Edouard',studentId:'4286030'},
-  {id:'LU-4591813',uni:'LU',team:'Project ANGAT-TILAPIA',name:'Leung Hiu Ching',preferred:'Kelly',studentId:'4591813'},
-  {id:'LU-4153374',uni:'LU',team:'Project ANGAT-TILAPIA',name:'Zhou Yuhua',preferred:'Haru',studentId:'4153374'},
-  {id:'BSU-7',uni:'BSU',team:'Project ANGAT-TILAPIA',name:'Princess Ashley T. Aniceta',preferred:'',studentId:'-'},
-  {id:'BSU-8',uni:'BSU',team:'Project ANGAT-TILAPIA',name:'Christian Joseph M. Sobrado',preferred:'',studentId:'-'},
-  {id:'BSU-9',uni:'BSU',team:'Project ANGAT-TILAPIA',name:'Lance Josef C. Balondo',preferred:'',studentId:'-'},
-  {id:'BSU-10',uni:'BSU',team:'Project ANGAT-TILAPIA',name:'Timothy John V. Grumal',preferred:'',studentId:'-'},
-
-  {id:'LU-4549535',uni:'LU',team:'Project TRI-GEN',name:'Au Pak Hin Byron*',preferred:'Byron',studentId:'4549535'},
-  {id:'LU-4807872',uni:'LU',team:'Project TRI-GEN',name:'Chan SAN LEUNG',preferred:'Steve',studentId:'4807872'},
-  {id:'LU-4154017',uni:'LU',team:'Project TRI-GEN',name:'Mak Ka Wing',preferred:'Krystal',studentId:'4154017'},
-  {id:'LU-4871756',uni:'LU',team:'Project TRI-GEN',name:'Zou Jialin',preferred:'Chris',studentId:'4871756'},
-  {id:'BSU-1',uni:'BSU',team:'Project TRI-GEN',name:'Joshydrick L. Landicho',preferred:'',studentId:'-'},
-  {id:'BSU-2',uni:'BSU',team:'Project TRI-GEN',name:'Mark Lawrence D. Cantero',preferred:'',studentId:'-'},
-  {id:'BSU-3',uni:'BSU',team:'Project TRI-GEN',name:'Ellezer Marty S. Garcia',preferred:'',studentId:'-'},
-  {id:'BSU-4',uni:'BSU',team:'Project TRI-GEN',name:'Mica Ella Estrada',preferred:'',studentId:'-'},
-  {id:'BSU-5',uni:'BSU',team:'Project TRI-GEN',name:'John Carl Dinglasan',preferred:'Facilitator',studentId:'-'}
-];
-
-let state = {};
-let gps = { lat:'', lng:'' };
-let historyCache = [];
-
-STUDENTS.forEach(s => state[s.id] = { status:'Present', remark:'' });
-
-function switchTab(tab) {
-  ['take','history','config'].forEach(t => {
-    document.getElementById('tab-'+t).classList.toggle('hidden', t !== tab);
-  });
-  document.querySelectorAll('.tab').forEach((el, i) => {
-    el.classList.toggle('active', ['take','history','config'][i] === tab);
-  });
-  if (tab === 'history') loadHistory();
-}
-
-function syncActivity() {
-  const d = document.getElementById('date').value;
-  const found = SCHEDULE.find(s => s.date === d);
-  document.getElementById('activity').value = found ? found.activity : 'Custom Session';
-}
-
-function getGPS() {
-  if (!navigator.geolocation) return alert('此裝置不支援 GPS');
-  navigator.geolocation.getCurrentPosition(pos => {
-    gps.lat = pos.coords.latitude.toFixed(6);
-    gps.lng = pos.coords.longitude.toFixed(6);
-    const link = document.getElementById('mapLink');
-    link.href = `https://www.google.com/maps?q=${gps.lat},${gps.lng}`;
-    link.textContent = `Map (${gps.lat}, ${gps.lng})`;
-    link.style.display = 'inline';
-  }, () => alert('無法取得定位，請手動輸入地點'));
-}
-
-function renderStudents() {
-  const filter = document.getElementById('teamFilter').value;
-  const list = STUDENTS.filter(s => filter === 'ALL' || s.team === filter);
-  const container = document.getElementById('studentList');
-  container.innerHTML = list.map(s => {
-    const cur = state[s.id];
-    const label = s.preferred ? `${s.name} (${s.preferred})` : s.name;
-    return `
-      <div class="row">
+    <section id="tab-roll" class="card">
+      <div class="grid">
         <div>
-          <strong>${label}</strong> <span class="pill">${s.uni}</span> <span style="font-size:12px;color:#64748b;">${s.team}</span>
+          <label for="sessionDate">日期</label>
+          <input id="sessionDate" type="date" value="2027-01-06" />
         </div>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <div class="status-group">
-            ${['Present','Late','Excused','Absent'].map(st =>
-              `<button type="button" class="status-btn ${st} ${cur.status===st?'active':''}" onclick="setStatus('${s.id}','${st}')">${st}</button>`
-            ).join('')}
-          </div>
-          <input type="text" style="width:160px;" placeholder="備註（如晚到原因）" value="${cur.remark}" oninput="state['${s.id}'].remark=this.value" />
+        <div>
+          <label for="sessionName">時段 / 活動</label>
+          <select id="sessionName">
+            <option value="Morning - Fieldwork">Morning - Fieldwork</option>
+            <option value="Afternoon - Aquaculture">Afternoon - Aquaculture</option>
+            <option value="Evening - Reflection">Evening - Reflection</option>
+            <option value="Idea Pitching">Idea Pitching</option>
+          </select>
+        </div>
+        <div>
+          <label for="picName">點名 PIC</label>
+          <select id="picName">
+            <option value="Hillam WU">Hillam WU</option>
+            <option value="Nicole LEE">Nicole LEE</option>
+            <option value="GUO Yumeng">GUO Yumeng</option>
+          </select>
+        </div>
+        <div>
+          <label for="groupFilter">篩選組別 / 院校</label>
+          <select id="groupFilter">
+            <option value="ALL">全部 (25 位)</option>
+            <option value="LU">LU (12 位)</option>
+            <option value="BSU">BSU (13 位)</option>
+          </select>
         </div>
       </div>
-    `;
-  }).join('');
-}
 
-function setStatus(id, st) {
-  state[id].status = st;
-  renderStudents();
-}
+      <div class="toolbar" style="margin-top:12px;">
+        <button class="secondary" id="markAllPresent" type="button">全部設為出席 (P)</button>
+        <button class="primary" id="submitAttendance" type="button">提交點名紀錄</button>
+      </div>
 
-function markAll(st) {
-  const filter = document.getElementById('teamFilter').value;
-  STUDENTS.filter(s => filter === 'ALL' || s.team === filter).forEach(s => state[s.id].status = st);
-  renderStudents();
-}
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>姓名</th>
+              <th>院校</th>
+              <th>組別</th>
+              <th>狀態</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody id="studentBody"></tbody>
+        </table>
+      </div>
+      <div id="rollStatus" class="notice"></div>
+    </section>
 
-function getApiUrl() {
-  return localStorage.getItem('wa2027_api_url') || '';
-}
+    <section id="tab-overview" class="card hidden">
+      <div class="toolbar">
+        <button class="primary" id="refreshOverview" type="button">重新整理雲端紀錄</button>
+        <span id="overviewStatus" class="notice" style="margin:0;"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>時間戳記</th>
+              <th>日期</th>
+              <th>時段</th>
+              <th>PIC</th>
+              <th>學生</th>
+              <th>院校</th>
+              <th>狀態</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody id="overviewBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-function saveApiUrl() {
-  const v = document.getElementById('apiUrl').value.trim();
-  localStorage.setItem('wa2027_api_url', v);
-  document.getElementById('statusMsg').textContent = '已儲存 Web App 網址';
-}
+    <section id="tab-settings" class="card hidden">
+      <label for="gasUrlInput">Google Apps Script Web App URL (/exec)</label>
+      <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" />
+      <div class="toolbar" style="margin-top:10px;">
+        <button class="primary" id="saveGasUrl" type="button">儲存網址（本機覆蓋）</button>
+        <button class="secondary" id="resetGasUrl" type="button">恢復預設網址</button>
+        <button class="secondary" id="exportCsv" type="button">匯出本機快取 CSV</button>
+      </div>
+      <div id="settingsStatus" class="notice"></div>
+    </section>
+  </main>
 
-async function submitAttendance() {
-  const apiUrl = getApiUrl();
-  if (!apiUrl) return alert('請先到「後端設定 / 匯出 CSV」填入 Google Apps Script 網址');
-  const filter = document.getElementById('teamFilter').value;
-  const targets = STUDENTS.filter(s => filter === 'ALL' || s.team === filter);
-  const payload = {
-    recordId: 'REC-' + Date.now(),
-    date: document.getElementById('date').value,
-    time: document.getElementById('time').value,
-    activity: document.getElementById('activity').value,
-    leader: document.getElementById('leader').value,
-    location: document.getElementById('location').value,
-    lat: gps.lat,
-    lng: gps.lng,
-    sessionRemark: document.getElementById('sessionRemark').value,
-    items: targets.map(s => ({
-      team: s.team, uni: s.uni, studentId: s.studentId,
-      name: s.name, preferred: s.preferred,
-      status: state[s.id].status, remark: state[s.id].remark
-    }))
-  };
-  await fetch(apiUrl, { method:'POST', mode:'no-cors', body:JSON.stringify(payload) });
-  alert(`已送出 ${targets.length} 筆點名紀錄至 Google Sheet`);
-}
+  <script>
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyPBN98dlE7AM1hRRt4S_GIcyfT09xD3kzynhOefzpKdNQCRgznea3vkH7xbZOEpTvA/exec';
+    const STORAGE_KEY_URL = 'wa2027_gas_url';
+    const STORAGE_KEY_LOGS = 'wa2027_local_logs';
 
-async function loadHistory() {
-  const apiUrl = getApiUrl();
-  if (!apiUrl) return;
-  const res = await fetch(apiUrl);
-  const json = await res.json();
-  historyCache = json.records || [];
-  document.getElementById('historyBody').innerHTML = historyCache.slice().reverse().map(r => `
-    <tr>
-      <td>${r.Date||''}</td><td>${r.Time||''}</td><td>${r.Activity||''}</td>
-      <td>${r.Leader||''}</td><td>${r.Location||''}</td><td>${r.Team||''}</td>
-      <td>${r.StudentName||''}</td><td>${r.Status||''}</td><td>${r.StudentRemark||r.SessionRemark||''}</td>
-    </tr>
-  `).join('');
-}
+    const STUDENTS = [
+      ...Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `LU Student ${i + 1}`, org: 'LU', group: `G${(i % 4) + 1}` })),
+      ...Array.from({ length: 13 }, (_, i) => ({ id: i + 13, name: `BSU Student ${i + 1}`, org: 'BSU', group: `G${(i % 4) + 1}` }))
+    ];
 
-function exportCSV() {
-  if (!historyCache.length) return alert('請先切換到「即時總覽與追蹤」載入紀錄');
-  const headers = Object.keys(historyCache[0]);
-  const lines = [headers.join(',')].concat(
-    historyCache.map(r => headers.map(h => `"${String(r[h]||'').replace(/"/g,'""')}"`).join(','))
-  );
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type:'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'WA2027_Attendance.csv';
-  a.click();
-}
+    const state = {
+      records: Object.fromEntries(STUDENTS.map(s => [s.id, { status: 'P', note: '' }])),
+      logs: JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS) || '[]')
+    };
 
-document.getElementById('apiUrl').value = getApiUrl();
-syncActivity();
-renderStudents();
-</script>
+    function getGasUrl() {
+      const saved = (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
+      const target = saved || DEFAULT_GAS_URL;
+      return target.includes('YOUR_DEPLOYMENT_ID') ? '' : target;
+    }
+
+    function renderStudents() {
+      const filter = document.getElementById('groupFilter').value;
+      const tbody = document.getElementById('studentBody');
+      const rows = STUDENTS.filter(s => filter === 'ALL' || s.org === filter);
+      tbody.innerHTML = rows.map(s => {
+        const rec = state.records[s.id];
+        return `
+          <tr>
+            <td>${s.id}</td>
+            <td>${s.name}</td>
+            <td>${s.org}</td>
+            <td>${s.group}</td>
+            <td>
+              <div class="status-row">
+                <button type="button" class="pill ${rec.status === 'P' ? 'active-P' : ''}" onclick="setStatus(${s.id},'P')">P 出席</button>
+                <button type="button" class="pill ${rec.status === 'L' ? 'active-L' : ''}" onclick="setStatus(${s.id},'L')">L 遲到</button>
+                <button type="button" class="pill ${rec.status === 'A' ? 'active-A' : ''}" onclick="setStatus(${s.id},'A')">A 缺席</button>
+              </div>
+            </td>
+            <td><input type="text" value="${rec.note}" onchange="setNote(${s.id}, this.value)" placeholder="備註" /></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.setStatus = (id, status) => { state.records[id].status = status; renderStudents(); };
+    window.setNote = (id, note) => { state.records[id].note = note; };
+
+    function renderOverview(items) {
+      const tbody = document.getElementById('overviewBody');
+      tbody.innerHTML = items.length
+        ? items.slice().reverse().map(r => `
+            <tr>
+              <td>${r.timestamp || ''}</td>
+              <td>${r.date || ''}</td>
+              <td>${r.session || ''}</td>
+              <td>${r.pic || ''}</td>
+              <td>${r.student || ''}</td>
+              <td>${r.org || ''}</td>
+              <td>${r.status || ''}</td>
+              <td>${r.note || ''}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="8">尚無點名紀錄</td></tr>';
+    }
+
+    async function submitAttendance() {
+      const date = document.getElementById('sessionDate').value;
+      const session = document.getElementById('sessionName').value;
+      const pic = document.getElementById('picName').value;
+      const filter = document.getElementById('groupFilter').value;
+      const targets = STUDENTS.filter(s => filter === 'ALL' || s.org === filter);
+      const now = new Date().toISOString();
+
+      const payload = targets.map(s => ({
+        timestamp: now,
+        date,
+        session,
+        pic,
+        student: s.name,
+        org: s.org,
+        group: s.group,
+        status: state.records[s.id].status,
+        note: state.records[s.id].note
+      }));
+
+      state.logs.push(...payload);
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs));
+
+      const url = getGasUrl();
+      const statusEl = document.getElementById('rollStatus');
+      if (!url) {
+        statusEl.textContent = `已存至本機快取（${payload.length} 筆）。請先於「後端設定」填入有效 /exec 網址以同步 Google Sheet。`;
+        return;
+      }
+
+      statusEl.textContent = '正在同步至 Google Sheet...';
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ records: payload })
+        });
+        statusEl.textContent = `已送出 ${payload.length} 筆點名紀錄至 Google Sheet。`;
+      } catch (err) {
+        statusEl.textContent = `雲端同步失敗（已保留本機快取）：${err.message}`;
+      }
+    }
+
+    async function refreshOverview() {
+      const statusEl = document.getElementById('overviewStatus');
+      const url = getGasUrl();
+      renderOverview(state.logs);
+      if (!url) {
+        statusEl.textContent = '目前顯示本機快取（尚未設定預設 /exec 網址）';
+        return;
+      }
+      statusEl.textContent = '讀取中...';
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (Array.isArray(data.records)) {
+          state.logs = data.records;
+          localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs));
+          renderOverview(state.logs);
+          statusEl.textContent = `已同步 ${state.logs.length} 筆雲端紀錄`;
+        } else {
+          statusEl.textContent = '已顯示本機快取（後端回傳格式非陣列）';
+        }
+      } catch (err) {
+        statusEl.textContent = `無法讀取雲端（顯示本機快取）：${err.message}`;
+      }
+    }
+
+    function exportCsv() {
+      const headers = ['timestamp','date','session','pic','student','org','group','status','note'];
+      const lines = [
+        headers.join(','),
+        ...state.logs.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'wa2027-attendance.csv';
+      a.click();
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['roll', 'overview', 'settings'].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== target);
+        });
+        if (target === 'overview') refreshOverview();
+      });
+    });
+
+    document.getElementById('groupFilter').addEventListener('change', renderStudents);
+    document.getElementById('markAllPresent').addEventListener('click', () => {
+      STUDENTS.forEach(s => { state.records[s.id].status = 'P'; });
+      renderStudents();
+    });
+    document.getElementById('submitAttendance').addEventListener('click', submitAttendance);
+    document.getElementById('refreshOverview').addEventListener('click', refreshOverview);
+    document.getElementById('saveGasUrl').addEventListener('click', () => {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      localStorage.setItem(STORAGE_KEY_URL, val);
+      document.getElementById('settingsStatus').textContent = val ? '已儲存本機覆蓋網址。' : '已清除本機覆蓋。';
+    });
+    document.getElementById('resetGasUrl').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_URL);
+      document.getElementById('gasUrlInput').value = DEFAULT_GAS_URL;
+      document.getElementById('settingsStatus').textContent = '已恢復使用預設網址。';
+    });
+    document.getElementById('exportCsv').addEventListener('click', exportCsv);
+
+    document.getElementById('gasUrlInput').value = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_GAS_URL;
+    renderStudents();
+  </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WA2027 Attendance — Winter Academy 2027</title>
+  <title>WA2027 Attendance — LU & BSU</title>
   <style>
     :root {
       --bg: #f4f7f5;
@@ -36,7 +36,7 @@
     }
     header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
     header p { margin: 4px 0 0; font-size: .82rem; opacity: .9; }
-    .container { max-width: 960px; margin: 16px auto; padding: 0 14px 40px; }
+    .container { max-width: 1040px; margin: 16px auto; padding: 0 14px 48px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab {
       border: 1px solid var(--border);
@@ -72,9 +72,10 @@
       cursor: pointer;
     }
     button.secondary { background: #f1f5f9; color: var(--text); font-weight: 600; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; vertical-align: top; }
     th { background: #f8fafc; position: sticky; top: 72px; }
+    .sub { display: block; font-size: .76rem; color: var(--muted); margin-top: 2px; }
     .status-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
       padding: 4px 8px;
@@ -83,6 +84,7 @@
       border: 1px solid var(--border);
       background: #fff;
       cursor: pointer;
+      width: auto;
     }
     .pill.active-P { background: #dcfce7; border-color: var(--ok); color: var(--ok); font-weight: 700; }
     .pill.active-L { background: #fef3c7; border-color: var(--warn); color: var(--warn); font-weight: 700; }
@@ -96,12 +98,13 @@
 <body>
   <header>
     <h1>Joint Humanitarian Entrepreneurship Winter Academy Program 2027 (Philippines)</h1>
-    <p>WA2027 Attendance System · 25 Students (12 LU, 13 BSU) · 3 PICs</p>
+    <p>WA2027 Attendance System · LU (12) &amp; BSU (13) 分開點名介面 · 3 PICs</p>
   </header>
 
   <main class="container">
     <nav class="tabs">
-      <button class="tab active" data-tab="roll">點名紀錄</button>
+      <button class="tab active" data-tab="lu">LU 學生點名 (12)</button>
+      <button class="tab" data-tab="bsu">BSU 學生點名 (13)</button>
       <button class="tab" data-tab="overview">即時總覽與追蹤</button>
       <button class="tab" data-tab="settings">後端設定 / 匯出 CSV</button>
     </nav>
@@ -109,49 +112,51 @@
     <section id="tab-roll" class="card">
       <div class="grid">
         <div>
-          <label for="sessionDate">日期</label>
-          <input id="sessionDate" type="date" value="2027-01-06" />
+          <label for="sessionDate">日期 / 行程</label>
+          <select id="sessionDate"></select>
         </div>
         <div>
           <label for="sessionName">時段 / 活動</label>
           <select id="sessionName">
-            <option value="Morning - Fieldwork">Morning - Fieldwork</option>
-            <option value="Afternoon - Aquaculture">Afternoon - Aquaculture</option>
+            <option value="Morning (AM)">Morning (AM)</option>
+            <option value="Afternoon (PM)">Afternoon (PM)</option>
+            <option value="Full Day / Activity">Full Day / Activity</option>
             <option value="Evening - Reflection">Evening - Reflection</option>
-            <option value="Idea Pitching">Idea Pitching</option>
           </select>
         </div>
         <div>
           <label for="picName">點名 PIC</label>
           <select id="picName">
-            <option value="Hillam WU">Hillam WU</option>
-            <option value="Nicole LEE">Nicole LEE</option>
-            <option value="GUO Yumeng">GUO Yumeng</option>
+            <option value="Hillam WU">Hillam WU (Team Leader)</option>
+            <option value="Nicole LEE">Nicole LEE (Team Leader)</option>
+            <option value="GUO Yumeng">GUO Yumeng (student helper)</option>
           </select>
         </div>
         <div>
-          <label for="groupFilter">篩選組別 / 院校</label>
-          <select id="groupFilter">
-            <option value="ALL">全部 (25 位)</option>
-            <option value="LU">LU (12 位)</option>
-            <option value="BSU">BSU (13 位)</option>
+          <label for="teamFilter">篩選 Project Team</label>
+          <select id="teamFilter">
+            <option value="ALL">全部隊伍</option>
+            <option value="ANGAT-MARKET">ANGAT-MARKET</option>
+            <option value="ANGAT-TILAPIA">ANGAT-TILAPIA</option>
+            <option value="TRI-GEN">TRI-GEN</option>
           </select>
         </div>
       </div>
 
+      <div id="scheduleHint" class="notice" style="color:var(--muted);font-weight:500;"></div>
+
       <div class="toolbar" style="margin-top:12px;">
-        <button class="secondary" id="markAllPresent" type="button">全部設為出席 (P)</button>
-        <button class="primary" id="submitAttendance" type="button">提交點名紀錄</button>
+        <button class="secondary" id="markAllPresent" type="button">本分頁全部設為出席 (P)</button>
+        <button class="primary" id="submitAttendance" type="button">提交本分頁點名紀錄</button>
       </div>
 
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th>編號 / 學號</th>
               <th>姓名</th>
-              <th>院校</th>
-              <th>組別</th>
+              <th>Project Team</th>
               <th>狀態</th>
               <th>備註</th>
             </tr>
@@ -164,6 +169,11 @@
 
     <section id="tab-overview" class="card hidden">
       <div class="toolbar">
+        <select id="overviewOrgFilter">
+          <option value="ALL">總覽：LU + BSU</option>
+          <option value="LU">僅看 LU</option>
+          <option value="BSU">僅看 BSU</option>
+        </select>
         <button class="primary" id="refreshOverview" type="button">重新整理雲端紀錄</button>
         <span id="overviewStatus" class="notice" style="margin:0;"></span>
       </div>
@@ -177,6 +187,7 @@
               <th>PIC</th>
               <th>學生</th>
               <th>院校</th>
+              <th>隊伍</th>
               <th>狀態</th>
               <th>備註</th>
             </tr>
@@ -188,7 +199,7 @@
 
     <section id="tab-settings" class="card hidden">
       <label for="gasUrlInput">Google Apps Script Web App URL (/exec)</label>
-      <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" />
+      <input id="gasUrlInput" type="url" />
       <div class="toolbar" style="margin-top:10px;">
         <button class="primary" id="saveGasUrl" type="button">儲存網址（本機覆蓋）</button>
         <button class="secondary" id="resetGasUrl" type="button">恢復預設網址</button>
@@ -203,183 +214,38 @@
     const STORAGE_KEY_URL = 'wa2027_gas_url';
     const STORAGE_KEY_LOGS = 'wa2027_local_logs';
 
-    const STUDENTS = [
-      ...Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `LU Student ${i + 1}`, org: 'LU', group: `G${(i % 4) + 1}` })),
-      ...Array.from({ length: 13 }, (_, i) => ({ id: i + 13, name: `BSU Student ${i + 1}`, org: 'BSU', group: `G${(i % 4) + 1}` }))
+    const SCHEDULE = [
+      { day: 1, date: '2027-01-02', activity: 'Arrival Date', remark: '' },
+      { day: 2, date: '2027-01-03', activity: 'Solidarity Day', remark: '' },
+      { day: 3, date: '2027-01-04', activity: 'Opening + Field Work', remark: 'Opening(AM) Field Work(PM)' },
+      { day: 4, date: '2027-01-05', activity: 'Field Work', remark: 'Project TRI-GEN at Tingloy / Project ANGAT-TILAPIA & ProjectANGAT- MARKET at Nasugbu' },
+      { day: 5, date: '2027-01-06', activity: 'Field Work', remark: '' },
+      { day: 6, date: '2027-01-07', activity: 'Field Work+ Project development', remark: 'Field Work(AM) Project development(PM)' },
+      { day: 7, date: '2027-01-08', activity: 'Project Development', remark: '' },
+      { day: 8, date: '2027-01-09', activity: 'Idea Pitching+Closing', remark: 'Idea Pitching(AM) + Closing(PM)' },
+      { day: 9, date: '2027-01-10', activity: 'Departure Date', remark: '' }
     ];
 
-    const state = {
-      records: Object.fromEntries(STUDENTS.map(s => [s.id, { status: 'P', note: '' }])),
-      logs: JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS) || '[]')
-    };
+    const LU_STUDENTS = [
+      { id: 'LU-01', studentId: '4786626', name: 'Chen Jingxuan (Clover)', org: 'LU', team: 'ANGAT-MARKET', program: 'English Studies' },
+      { id: 'LU-02', studentId: '4285024', name: 'Hu Xinyue (Kelsey)', org: 'LU', team: 'ANGAT-MARKET', program: 'Translation' },
+      { id: 'LU-03', studentId: '4869296', name: 'Lu Jiaqi* (Louis)', org: 'LU', team: 'ANGAT-MARKET', program: 'Animation and digital arts' },
+      { id: 'LU-04', studentId: '4807212', name: 'Zeng Ka Pui (Alice)', org: 'LU', team: 'ANGAT-MARKET', program: 'Risk and Insurance management' },
+      { id: 'LU-05', studentId: '4654885', name: 'Aisha Toyekina* (Aisha)', org: 'LU', team: 'ANGAT-TILAPIA', program: 'BLA Global Development and Sustainability' },
+      { id: 'LU-06', studentId: '4286030', name: 'Edouard Jean-Pierre Cooper Barnes (Edouard)', org: 'LU', team: 'ANGAT-TILAPIA', program: 'BBA Marketing Social Media' },
+      { id: 'LU-07', studentId: '4591813', name: 'Leung Hiu Ching (Kelly)', org: 'LU', team: 'ANGAT-TILAPIA', program: 'Bachelor of Arts (Honours) in Chinese' },
+      { id: 'LU-08', studentId: '4153374', name: 'Zhou Yuhua (Haru)', org: 'LU', team: 'ANGAT-TILAPIA', program: 'Social and Public Policy Studies' },
+      { id: 'LU-09', studentId: '4549535', name: 'Au Pak Hin Byron* (Byron)', org: 'LU', team: 'TRI-GEN', program: 'Data Science' },
+      { id: 'LU-10', studentId: '4807872', name: 'Chan SAN LEUNG (Steve)', org: 'LU', team: 'TRI-GEN', program: 'Data Science' },
+      { id: 'LU-11', studentId: '4154017', name: 'Mak Ka Wing (Krystal)', org: 'LU', team: 'TRI-GEN', program: 'BA Chinese' },
+      { id: 'LU-12', studentId: '4871756', name: 'Zou Jialin (Chris)', org: 'LU', team: 'TRI-GEN', program: 'Accounting' }
+    ];
 
-    function getGasUrl() {
-      const saved = (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
-      const target = saved || DEFAULT_GAS_URL;
-      return target.includes('YOUR_DEPLOYMENT_ID') ? '' : target;
-    }
-
-    function renderStudents() {
-      const filter = document.getElementById('groupFilter').value;
-      const tbody = document.getElementById('studentBody');
-      const rows = STUDENTS.filter(s => filter === 'ALL' || s.org === filter);
-      tbody.innerHTML = rows.map(s => {
-        const rec = state.records[s.id];
-        return `
-          <tr>
-            <td>${s.id}</td>
-            <td>${s.name}</td>
-            <td>${s.org}</td>
-            <td>${s.group}</td>
-            <td>
-              <div class="status-row">
-                <button type="button" class="pill ${rec.status === 'P' ? 'active-P' : ''}" onclick="setStatus(${s.id},'P')">P 出席</button>
-                <button type="button" class="pill ${rec.status === 'L' ? 'active-L' : ''}" onclick="setStatus(${s.id},'L')">L 遲到</button>
-                <button type="button" class="pill ${rec.status === 'A' ? 'active-A' : ''}" onclick="setStatus(${s.id},'A')">A 缺席</button>
-              </div>
-            </td>
-            <td><input type="text" value="${rec.note}" onchange="setNote(${s.id}, this.value)" placeholder="備註" /></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    window.setStatus = (id, status) => { state.records[id].status = status; renderStudents(); };
-    window.setNote = (id, note) => { state.records[id].note = note; };
-
-    function renderOverview(items) {
-      const tbody = document.getElementById('overviewBody');
-      tbody.innerHTML = items.length
-        ? items.slice().reverse().map(r => `
-            <tr>
-              <td>${r.timestamp || ''}</td>
-              <td>${r.date || ''}</td>
-              <td>${r.session || ''}</td>
-              <td>${r.pic || ''}</td>
-              <td>${r.student || ''}</td>
-              <td>${r.org || ''}</td>
-              <td>${r.status || ''}</td>
-              <td>${r.note || ''}</td>
-            </tr>
-          `).join('')
-        : '<tr><td colspan="8">尚無點名紀錄</td></tr>';
-    }
-
-    async function submitAttendance() {
-      const date = document.getElementById('sessionDate').value;
-      const session = document.getElementById('sessionName').value;
-      const pic = document.getElementById('picName').value;
-      const filter = document.getElementById('groupFilter').value;
-      const targets = STUDENTS.filter(s => filter === 'ALL' || s.org === filter);
-      const now = new Date().toISOString();
-
-      const payload = targets.map(s => ({
-        timestamp: now,
-        date,
-        session,
-        pic,
-        student: s.name,
-        org: s.org,
-        group: s.group,
-        status: state.records[s.id].status,
-        note: state.records[s.id].note
-      }));
-
-      state.logs.push(...payload);
-      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs));
-
-      const url = getGasUrl();
-      const statusEl = document.getElementById('rollStatus');
-      if (!url) {
-        statusEl.textContent = `已存至本機快取（${payload.length} 筆）。請先於「後端設定」填入有效 /exec 網址以同步 Google Sheet。`;
-        return;
-      }
-
-      statusEl.textContent = '正在同步至 Google Sheet...';
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ records: payload })
-        });
-        statusEl.textContent = `已送出 ${payload.length} 筆點名紀錄至 Google Sheet。`;
-      } catch (err) {
-        statusEl.textContent = `雲端同步失敗（已保留本機快取）：${err.message}`;
-      }
-    }
-
-    async function refreshOverview() {
-      const statusEl = document.getElementById('overviewStatus');
-      const url = getGasUrl();
-      renderOverview(state.logs);
-      if (!url) {
-        statusEl.textContent = '目前顯示本機快取（尚未設定預設 /exec 網址）';
-        return;
-      }
-      statusEl.textContent = '讀取中...';
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (Array.isArray(data.records)) {
-          state.logs = data.records;
-          localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs));
-          renderOverview(state.logs);
-          statusEl.textContent = `已同步 ${state.logs.length} 筆雲端紀錄`;
-        } else {
-          statusEl.textContent = '已顯示本機快取（後端回傳格式非陣列）';
-        }
-      } catch (err) {
-        statusEl.textContent = `無法讀取雲端（顯示本機快取）：${err.message}`;
-      }
-    }
-
-    function exportCsv() {
-      const headers = ['timestamp','date','session','pic','student','org','group','status','note'];
-      const lines = [
-        headers.join(','),
-        ...state.logs.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','))
-      ];
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'wa2027-attendance.csv';
-      a.click();
-    }
-
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const target = btn.dataset.tab;
-        ['roll', 'overview', 'settings'].forEach(id => {
-          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== target);
-        });
-        if (target === 'overview') refreshOverview();
-      });
-    });
-
-    document.getElementById('groupFilter').addEventListener('change', renderStudents);
-    document.getElementById('markAllPresent').addEventListener('click', () => {
-      STUDENTS.forEach(s => { state.records[s.id].status = 'P'; });
-      renderStudents();
-    });
-    document.getElementById('submitAttendance').addEventListener('click', submitAttendance);
-    document.getElementById('refreshOverview').addEventListener('click', refreshOverview);
-    document.getElementById('saveGasUrl').addEventListener('click', () => {
-      const val = document.getElementById('gasUrlInput').value.trim();
-      localStorage.setItem(STORAGE_KEY_URL, val);
-      document.getElementById('settingsStatus').textContent = val ? '已儲存本機覆蓋網址。' : '已清除本機覆蓋。';
-    });
-    document.getElementById('resetGasUrl').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY_URL);
-      document.getElementById('gasUrlInput').value = DEFAULT_GAS_URL;
-      document.getElementById('settingsStatus').textContent = '已恢復使用預設網址。';
-    });
-    document.getElementById('exportCsv').addEventListener('click', exportCsv);
-
-    document.getElementById('gasUrlInput').value = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_GAS_URL;
-    renderStudents();
-  </script>
-</body>
-</html>
+    const BSU_STUDENTS = [
+      { id: 'BSU-01', studentId: '', name: 'Joshydrick L. Landicho', org: 'BSU', team: 'TRI-GEN', program: 'BIT Electrical Engineering Technology', remark: '' },
+      { id: 'BSU-02', studentId: '', name: 'Mark Lawrence D. Cantero', org: 'BSU', team: 'TRI-GEN', program: '', remark: '' },
+      { id: 'BSU-03', studentId: '', name: 'Ellezer Marty S. Garcia', org: 'BSU', team: 'TRI-GEN', program: 'BIT Civil Engineering Technology', remark: '' },
+      { id: 'BSU-04', studentId: '', name: 'Mica Ella Estrada', org: 'BSU', team: 'TRI-GEN', program: '', remark: '' },
+      { id: 'BSU-05', studentId: '', name: 'John Carl Dinglasan', org: 'BSU', team: 'TRI-GEN', program: 'BIT Electrical Engineering Technology', remark: '(Student Facilitator)' },
+      { id: 'BSU-06', studentId: '', name: 'Princess Ashley T. Aniceta', org: 'BSU', team: 'ANGAT-TILAPIA', program: 'Food Technology', remark: '' },
+      { id: 'BSU-07', studentId: '', name
